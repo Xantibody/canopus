@@ -1,0 +1,165 @@
+version: "2"
+
+linters:
+  default: standard
+  enable:
+    # Suppressions and boundaries
+    - nolintlint
+    - depguard
+    - forbidigo
+    # Errors
+    - errorlint
+    - errname
+    - errchkjson
+    - nilerr
+    - nilnesserr
+    - nilnil
+    # Correctness
+    - asasalint
+    - bidichk
+    - bodyclose
+    - containedctx
+    - contextcheck
+    - durationcheck
+    - exhaustive
+    - fatcontext
+    - forcetypeassert
+    - gochecknoinits
+    - gochecksumtype
+    - gocheckcompilerdirectives
+    - gosec
+    - makezero
+    - musttag
+    - noctx
+    - predeclared
+    - reassign
+    - recvcheck
+    - rowserrcheck
+    - sqlclosecheck
+    - spancheck
+    - sloglint
+    - loggercheck
+    # Modern, simple code
+    - copyloopvar
+    - exptostd
+    - intrange
+    - modernize
+    - usestdlibvars
+    - unconvert
+    - unparam
+    - wastedassign
+    - mirror
+    - perfsprint
+    - gocritic
+    - revive
+    - gocognit
+    - misspell
+    - dupword
+    - goprintffuncname
+    - gomoddirectives
+    # Tests
+    - testifylint
+    - thelper
+    - tparallel
+    - usetesting
+
+  settings:
+    nolintlint:
+      allow-unused: false
+      require-explanation: true
+      require-specific: true
+    errcheck:
+      check-type-assertions: true
+      check-blank: true
+    govet:
+      enable-all: true
+      disable:
+        - fieldalignment # struct layout churn, no correctness value
+        - shadow # flags every idiomatic `err` re-declaration
+    staticcheck:
+      # Same as golangci-lint's default, written out so it is visible. The
+      # dropped checks duplicate revive default rules: ST1000 package-comments,
+      # ST1003 var-naming, ST1016 receiver-naming, ST1020-22 exported.
+      checks: ["all", "-ST1000", "-ST1003", "-ST1016", "-ST1020", "-ST1021", "-ST1022"]
+    gosec:
+      config:
+        global:
+          nosec: true # ignore `#nosec`; the only off switch is //nolint:gosec with a HACK
+    revive:
+      enable-default-rules: true
+      directives:
+        - name: specify-disable-reason
+          severity: error
+        - name: specify-disable-rule
+          severity: error
+      rules:
+        - name: deep-exit # os.Exit / log.Fatal only in main and init
+        - name: use-any
+        - name: unconditional-recursion
+        - name: identical-branches
+        - name: modifies-value-receiver
+        - name: datarace
+        - name: redundant-import-alias
+        - name: early-return
+        - name: bare-return
+    gocritic:
+      enabled-tags: [diagnostic, style, performance]
+      disabled-checks:
+        - whyNoLint # nolintlint already requires the reason
+    gocognit:
+      min-complexity: 20
+    exhaustive:
+      check: [switch, mapliteral]
+      default-signifies-exhaustive: false
+    usetesting:
+      os-temp-dir: true
+      context-background: true
+      context-todo: true
+    testifylint:
+      enable-all: true
+    forbidigo:
+      analyze-types: true
+      forbid:
+        - pattern: ^print(ln)?$
+          msg: use log/slog, or fmt.Fprint to an io.Writer the caller passes in
+        - pattern: ^fmt\.Print(f|ln)?$
+          msg: write to an io.Writer the caller passes in (fmt.Fprintln(w, ...)) or use log/slog
+        - pattern: ^log\.(Print|Fatal|Panic)(f|ln)?$
+          msg: use a *slog.Logger the caller passes in; return errors instead of Fatal/Panic
+    depguard:
+      rules:
+        replaced:
+          list-mode: lax
+          deny:
+            - pkg: "math/rand$"
+              desc: use math/rand/v2, or crypto/rand for anything secret
+            - pkg: "io/ioutil"
+              desc: use io and os
+            - pkg: "github.com/pkg/errors"
+              desc: 'use errors and fmt.Errorf("...: %w", err)'
+        # internal/ only processes text; the entry in cmd/canopus talks to the file system.
+        processing:
+          list-mode: lax
+          files: ["**/internal/**", "!$test"]
+          deny:
+            - pkg: "os$"
+              desc: internal/ knows no file system; cmd/canopus opens the files and passes an io.Reader
+        # The comment is built from the plan, never the other way round.
+        plan:
+          list-mode: lax
+          files: ["**/internal/plan/**"]
+          deny:
+            - pkg: "github.com/Xantibody/canopus/internal/comment"
+              desc: internal/plan reads Carina's output and knows nothing of the comment; internal/comment imports plan, not the reverse
+
+  exclusions:
+    generated: strict
+    warn-unused: true
+    presets:
+      - std-error-handling # unchecked Close/Flush/Remove/Setenv/print
+    # Every rule added here needs `# HACK(<issue URL>): why` above it.
+    rules: []
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
