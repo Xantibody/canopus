@@ -47,6 +47,8 @@
               deadnix.enable = true;
               just.enable = true;
               actionlint.enable = true;
+              gofumpt.enable = true;
+              oxfmt.enable = true;
             };
           };
         };
