@@ -1,0 +1,35 @@
+== app/example
+Execution Plan:
+
+  <= aws.iam.Roles admin_roles (data source)
+  + aws.s3.Bucket logs
+  ▾ module "cluster" (./modules/cluster)
+     └─ + aws.eks.Cluster cluster/inner
+  + aws.route53.RecordSet (N records after cert.domain_validation_options resolves)
+      <- for (_, option) in cert.domain_validation_options
+      name: option.name
+
+Plan: 1 to read, 2 to add, 0 to change, 0 to destroy.
+       N to add after cert.domain_validation_options resolves.
+
+== app/other
+Execution Plan:
+
+  -> awscc.ec2.SecurityGroup renamed-sg (moved from: old-sg)
+  ~ awscc.ec2.Subnet legacy-subnet (remove from state)
+  <- awscc.ec2.Vpc imported-vpc (import: vpc-0abc123def456)
+      id: vpc-0abc123def456
+
+Plan: 1 to import, 0 to add, 0 to change, 0 to destroy, 1 to remove from state, 1 to move.
+
+== app/exports
+Execution Plan:
+
+
+Exports:
+
+  + new_export: String = 'hello'
+  ~ changed: Int = 42 → 100
+  - obsolete = 'gone'
+
+Plan: 0 to add, 0 to change, 0 to destroy, 3 export change(s).

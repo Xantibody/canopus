@@ -1,0 +1,2 @@
+Error: r2.Bucket.jobs: resource has prevent_destroy set, but the plan would delete it (resource removed from configuration)
+Error: 1 resource(s) are protected from destruction and cannot be deleted or replaced

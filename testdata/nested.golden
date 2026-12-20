@@ -1,0 +1,203 @@
+> [!WARNING]
+> Some resources will be deleted.
+> A replace deletes the existing resource too.
+>
+> - `test.test.Widget.web_acl` in `app/replace` (replace)
+> - `awscc.elasticloadbalancingv2.Listener.replacement` in `app/write-only` (replace)
+> - `awscc.elasticloadbalancingv2.Listener.replacement_same_secret` in `app/write-only` (replace)
+
+| Project | Result |
+| --- | --- |
+| `app/replace` | 0 to add, 0 to change, 1 to replace, 0 to destroy |
+| `app/nested-map` | 1 to add, 1 to change, 0 to destroy |
+| `app/list` | 0 to add, 1 to change, 0 to destroy |
+| `app/map-key` | 0 to add, 1 to change, 0 to destroy |
+| `app/write-only` | 0 to add, 2 to change, 2 to replace, 0 to destroy |
+
+```diff
+@@ app/replace test.test.Widget.web_acl @@
+! ± resource replaced (must be replaced)
+
+@@ app/replace test.test.Widget.web_acl description @@
+! ± value change
+- 'old description'
++ 'new description'
+
+@@ app/replace test.test.Widget.web_acl external_name @@
+! ± value change (forces replacement)
+- 'edge-old'
++ 'edge-new'
+
+@@ app/replace test.test.Widget.web_acl metric_name @@
+! ± value change
+- 'edge-old-metric'
++ 'edge-new-metric'
+
+@@ app/nested-map awscc.ec2.Vpc.vpc config @@
+! ± value change
+  settings:
+-     mode: 'basic'
++     mode: 'advanced'
+-     timeout: '30'
++     timeout: '60'
+
+@@ app/nested-map awscc.ec2.Subnet.awscc_ec2_subnet_896cf31f @@
+! + resource added
++ cidr_block: '10.0.1.0/24'
++ vpc_id: 'vpc-0123456789abcdef0'
+
+@@ app/list awscc.iam.RolePolicy.policy statement @@
+! ± value change
+  {
+    config:
+-       log_level: 'info'
++       log_level: 'debug'
+-       retention_days: '30'
++       retention_days: '90'
+    # (4 unchanged fields hidden)
+  }
+
+@@ app/map-key awscc.ec2.Vpc.awscc_ec2_vpc_0bc2a2bb tags @@
+! ± value change
+- Environment: 'staging'
++ Environment: 'production'
+- OldTag: 'remove-me'
+
+@@ app/write-only awscc.elasticloadbalancingv2.Listener.replacement @@
+! ± resource replaced (must be replaced)
+
+@@ app/write-only awscc.elasticloadbalancingv2.Listener.replacement default_actions @@
+! ± value change
++ {
++   authenticate_oidc_config:
++     client_secret: (secret)
++     issuer: 'https://issuer.example.com'
++ }
+- {
+-   authenticate_oidc_config: {issuer: 'https://issuer.example.com'}
+- }
+
+@@ app/write-only awscc.elasticloadbalancingv2.Listener.replacement port @@
+! ± value change (forces replacement)
+- 443
++ 8443
+
+@@ app/write-only awscc.elasticloadbalancingv2.Listener.replacement_same_secret @@
+! ± resource replaced (must be replaced)
+
+@@ app/write-only awscc.elasticloadbalancingv2.Listener.replacement_same_secret port @@
+! ± value change (forces replacement)
+- 443
++ 8443
+
+@@ app/write-only awscc.elasticloadbalancingv2.Listener.rotated default_actions @@
+! ± value change
++ {
++   authenticate_oidc_config:
++     client_secret: (secret)
++     issuer: 'https://issuer.example.com'
++ }
+- {
+-   authenticate_oidc_config: {issuer: 'https://issuer.example.com'}
+- }
+
+@@ app/write-only awscc.elasticloadbalancingv2.Listener.unrelated ssl_policy @@
+! ± value change
+- 'ELBSecurityPolicy-2016-08'
++ 'ELBSecurityPolicy-TLS13-1-2-2021-06'
+```
+
+<details><summary>Full plan</summary>
+
+```text
+== app/replace
+Execution Plan:
+
+  -/+ test.test.Widget web_acl (must be replaced)
+      description: 'old description' → 'new description'
+      external_name: 'edge-old' → 'edge-new' (forces replacement)
+      metric_name: 'edge-old-metric' → 'edge-new-metric'
+      # (1 unchanged attribute hidden)
+
+Plan: 0 to add, 0 to change, 1 to replace, 0 to destroy.
+
+== app/nested-map
+Execution Plan:
+
+  ~ awscc.ec2.Vpc vpc
+      config:
+          settings:
+            ~ mode: 'basic' → 'advanced'
+            ~ timeout: '30' → '60'
+      # (1 unchanged attribute hidden)
+        │
+        └─ + awscc.ec2.Subnet awscc_ec2_subnet_896cf31f
+              cidr_block: '10.0.1.0/24'
+              vpc_id: 'vpc-0123456789abcdef0'
+
+Plan: 1 to add, 1 to change, 0 to destroy.
+
+== app/list
+Execution Plan:
+
+  ~ awscc.iam.RolePolicy policy
+      statement:
+        ~ {
+            config:
+              ~ log_level: 'info' → 'debug'
+              ~ retention_days: '30' → '90'
+            # (4 unchanged fields hidden)
+          }
+      # (2 unchanged attributes hidden)
+
+Plan: 0 to add, 1 to change, 0 to destroy.
+
+== app/map-key
+Execution Plan:
+
+  ~ awscc.ec2.Vpc awscc_ec2_vpc_0bc2a2bb
+      tags:
+        ~ Environment: 'staging' → 'production'
+        - OldTag: 'remove-me'
+      # (3 unchanged attributes hidden)
+
+Plan: 0 to add, 1 to change, 0 to destroy.
+
+== app/write-only
+Execution Plan:
+
+  -/+ awscc.elasticloadbalancingv2.Listener replacement (must be replaced)
+      default_actions:
+        + {
+            authenticate_oidc_config: 
+              client_secret: (secret)
+              issuer: 'https://issuer.example.com'
+          }
+        - {
+            authenticate_oidc_config: {issuer: 'https://issuer.example.com'}
+          }
+      port: 443 → 8443 (forces replacement)
+      # (1 unchanged attribute hidden)
+  -/+ awscc.elasticloadbalancingv2.Listener replacement_same_secret (must be replaced)
+      port: 443 → 8443 (forces replacement)
+      # (2 unchanged attributes hidden)
+  ~ awscc.elasticloadbalancingv2.Listener rotated
+      default_actions:
+        + {
+            authenticate_oidc_config: 
+              client_secret: (secret)
+              issuer: 'https://issuer.example.com'
+          }
+        - {
+            authenticate_oidc_config: {issuer: 'https://issuer.example.com'}
+          }
+      # (1 unchanged attribute hidden)
+  ~ awscc.elasticloadbalancingv2.Listener unrelated
+      ssl_policy: 'ELBSecurityPolicy-2016-08' → 'ELBSecurityPolicy-TLS13-1-2-2021-06'
+      # (1 unchanged attribute hidden)
+
+Plan: 0 to add, 2 to change, 2 to replace, 0 to destroy.
+
+```
+
+</details>

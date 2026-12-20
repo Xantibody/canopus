@@ -1,0 +1,15 @@
+| Project | Result |
+| --- | --- |
+| `app/storage` | 1 to add, 1 to change, 0 to destroy |
+| `infra/state` | No changes |
+
+```diff
+@@ app/storage r2.Bucket.jobs storage_class @@
+! ± value change
+- Standard
++ InfrequentAccess
+
+# Cut here: the rest is too long for the comment; see the log.
+```
+
+The full plan is too long for the comment; see the log.

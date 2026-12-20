@@ -1,0 +1,27 @@
+== app/storage
+Using r2 (instance=default, source: github.com/Xantibody/carina-provider-r2)
+Refreshing state...
+  ✓ r2.Bucket assets took 0.0s
+  ✓ r2.Bucket jobs took 0.4s
+
+Execution Plan:
+
+  ~ r2.Bucket jobs
+      storage_class: Standard → InfrequentAccess
+      # (2 unchanged attributes hidden)
+  + r2.Bucket assets
+      location_hint: apac
+      name: 'assets'
+      jurisdiction: 'default'  # default
+      storage_class: 'Standard'  # default
+      creation_date: (known after apply)
+      location: (known after apply)
+
+Plan: 1 to add, 1 to change, 0 to destroy.
+
+== infra/state
+Using r2 (instance=default, source: github.com/Xantibody/carina-provider-r2)
+Refreshing state...
+  ✓ r2.Bucket state took 0.5s
+
+No changes. Infrastructure is up-to-date.

@@ -99,6 +99,33 @@ test: test-go
 test-go:
     go test -race -shuffle=on ./...
 
+# Render a sample plan as the comment, the way the run skill walks its feature map
+run *args="testdata/create-update.txt":
+    go run ./cmd/canopus {{ args }}
+
+# Build canopus, drive the smoke rows of the run skill's feature map, and fail on the first that breaks. check does not call it.
+smoke:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    dir=$(mktemp -d)
+    trap 'rm -r "$dir"' EXIT
+    go build -o "$dir/canopus" ./cmd/canopus
+    expect() {
+        if ! grep -qF -- "$3" <<<"$2"; then
+            echo "smoke: $1: the comment lacks: $3" >&2
+            exit 1
+        fi
+    }
+    out=$("$dir/canopus" testdata/create-update.txt)
+    expect "A change to an attribute" "$out" '@@ app/storage r2.Bucket.jobs storage_class @@'
+    expect "A change to an attribute" "$out" '+ InfrequentAccess'
+    out=$("$dir/canopus" testdata/failed.txt testdata/failed.err)
+    expect "A plan that failed" "$out" '| `app/storage` | Failed |'
+    expect "A plan that failed" "$out" 'Error: 1 resource(s) are protected from destruction'
+    out=$("$dir/canopus" -budget 370 testdata/over-budget.txt)
+    expect "A plan too long for a comment" "$out" '# Cut here: the rest is too long for the comment; see the log.'
+    expect "A plan too long for a comment" "$out" 'The full plan is too long for the comment; see the log.'
+
 # Coverage report; not part of check
 cover-go:
     go test -race -shuffle=on -covermode=atomic -coverprofile=coverage.out ./...

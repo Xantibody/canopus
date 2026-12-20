@@ -1,0 +1,56 @@
+| Project | Result |
+| --- | --- |
+| `app/storage` | 1 to add, 0 to change, 0 to destroy, 1 resource directive change |
+| `infra/state` | No changes |
+
+```diff
+@@ app/storage r2.Bucket.assets @@
+! + resource added
++ location_hint: apac
++ name: 'assets'
++ jurisdiction: 'default'  # default
++ storage_class: 'Standard'  # default
++ creation_date: (known after apply)
++ location: (known after apply)
+
+@@ app/storage r2.Bucket.jobs directives.prevent_destroy @@
+! ± value change (state only)
+- true
++ unspecified
+```
+
+<details><summary>Full plan</summary>
+
+```text
+== app/storage
+Using r2 (instance=default, source: github.com/Xantibody/carina-provider-r2)
+Refreshing state...
+  ✓ r2.Bucket assets took 0.0s
+  ✓ r2.Bucket jobs took 0.4s
+
+Execution Plan:
+
+  + r2.Bucket assets
+      location_hint: apac
+      name: 'assets'
+      jurisdiction: 'default'  # default
+      storage_class: 'Standard'  # default
+      creation_date: (known after apply)
+      location: (known after apply)
+
+State-only directive updates:
+
+  ~ r2.Bucket.jobs
+    prevent_destroy: true -> unspecified
+
+Plan: 1 to add, 0 to change, 0 to destroy, 1 resource directive change.
+
+== infra/state
+Using r2 (instance=default, source: github.com/Xantibody/carina-provider-r2)
+Refreshing state...
+  ✓ r2.Bucket state took 0.4s
+
+No changes. Infrastructure is up-to-date.
+```
+
+</details>

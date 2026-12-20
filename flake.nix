@@ -24,6 +24,20 @@
       perSystem =
         { config, pkgs, ... }:
         {
+          packages.default = pkgs.buildGoModule {
+            pname = "canopus";
+            # Nothing is released yet.
+            version = "0-unstable";
+            src = ./.;
+            # canopus uses only the standard library.
+            vendorHash = null;
+            meta = {
+              description = "Render a Carina plan as a dyff-style pull request comment";
+              license = pkgs.lib.licenses.mit;
+              mainProgram = "canopus";
+            };
+          };
+
           devShells.default = pkgs.mkShell {
             inputsFrom = [ config.treefmt.build.devShell ];
             packages = [

@@ -1,0 +1,13 @@
+== app/storage
+Using r2 (instance=default, source: github.com/Xantibody/carina-provider-r2)
+Refreshing state...
+  ✓ r2.Bucket jobs took 0.5s
+
+No changes. Infrastructure is up-to-date.
+
+== infra/state
+Using r2 (instance=default, source: github.com/Xantibody/carina-provider-r2)
+Refreshing state...
+  ✓ r2.Bucket state took 0.5s
+
+No changes. Infrastructure is up-to-date.
