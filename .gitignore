@@ -1,0 +1,8 @@
+# direnv expands the devShell here
+/.direnv/
+
+# nix build links its output here
+/result
+
+# just cover-go writes the coverage profile here
+/coverage.out

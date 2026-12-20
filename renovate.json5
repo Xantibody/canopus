@@ -1,0 +1,41 @@
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: ["config:recommended", ":semanticCommitTypeAll(chore)"],
+
+  // The Mend app installed on all repositories starts silent (dryRun=lookup)
+  // and opens neither PRs nor the dependency dashboard; this undoes that.
+  mode: "full",
+
+  timezone: "Asia/Tokyo",
+  schedule: ["before 6am on monday"],
+  labels: ["dependencies"],
+
+  // The nix manager is beta and off by default; it is what tracks flake.lock.
+  nix: { enabled: true },
+
+  // just check fails on an untidy go.mod (go mod tidy -diff).
+  postUpdateOptions: ["gomodTidy"],
+
+  packageRules: [
+    {
+      description: "Flake inputs follow branches, so each one is a digest bump every week; one PR for all.",
+      matchManagers: ["nix"],
+      groupName: "flake inputs",
+    },
+    {
+      matchManagers: ["github-actions"],
+      groupName: "github actions",
+    },
+    {
+      description: "The devShell runs the Go that nixpkgs pins (GOTOOLCHAIN=local), so no module may need a newer go directive than go.mod's.",
+      matchManagers: ["gomod"],
+      constraintsFiltering: "strict",
+    },
+    {
+      description: "Each module separately is too many; config:recommended still splits out majors.",
+      matchManagers: ["gomod"],
+      matchUpdateTypes: ["minor", "patch"],
+      groupName: "go modules",
+    },
+  ],
+}
