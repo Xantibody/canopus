@@ -7,6 +7,55 @@ import (
 	"github.com/Xantibody/canopus/internal/plan"
 )
 
+func TestRenderKeepsWithinAnyBudgetFromTheMinimum(t *testing.T) {
+	t.Parallel()
+
+	testdata := openTestdata(t)
+	for _, name := range []string{"create-update", "delete", "directive", "failed", "nested", "no-changes", "other-kinds", "replace"} {
+		p := plan.Parse(read(t, testdata, name+".txt"))
+		errors := plan.Errors(read(t, testdata, name+".err"))
+		whole := len(comment.Render(p, errors, comment.DefaultBudget))
+		for budget := comment.MinBudget; budget <= whole; budget++ {
+			if got := comment.Render(p, errors, budget); len(got) > budget {
+				t.Errorf("%s: len(Render(budget %d)) = %d\n%s", name, budget, len(got), got)
+				break
+			}
+		}
+	}
+}
+
+func TestRenderCutsTheWarningAtALineWhenItAloneIsOverBudget(t *testing.T) {
+	t.Parallel()
+
+	text := `== app/storage
+Execution Plan:
+
+  - r2.Bucket a
+  - r2.Bucket b
+  - r2.Bucket c
+
+Plan: 0 to add, 0 to change, 3 to destroy.
+`
+	want := `> [!WARNING]
+> Some resources will be deleted.
+> A replace deletes the existing resource too.
+>
+> - ` + "`r2.Bucket.a` in `app/storage` (delete)" + `
+> - The rest is too long for the comment; see the log.
+
+| Project | Result |
+| --- | --- |
+| ` + "`app/storage`" + ` | 0 to add, 0 to change, 3 to destroy |
+
+` + tooLong
+
+	got := comment.Render(plan.Parse(text), nil, len(want))
+
+	if got != want {
+		t.Errorf("Render() =\n%s\nwant\n%s", got, want)
+	}
+}
+
 func TestRenderShowsOnlyTheFullPlanWhenNothingWasPlanned(t *testing.T) {
 	t.Parallel()
 

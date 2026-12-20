@@ -36,7 +36,7 @@ canopus [-budget bytes] <plan stdout> [<plan stderr>]
 
 - `<plan stdout>` holds what `carina plan` printed for each project, each after a line `== <path>`.
 - `<plan stderr>` is optional; its lines starting with `Error` are shown in the comment.
-- `-budget` is the most bytes the comment may take, 60000 by default to leave room under GitHub's limit for a heading. Past it, the full plan is left to the log first, then the diff is cut at a line.
+- `-budget` is the most bytes the comment may take, 60000 by default to leave room under GitHub's limit for a heading, and at least 56. Past it, the full plan is left to the log first; then the diff, plan's errors, the warning and the table are cut at a line, in that order, each saying the rest is in the log.
 
 In a workflow, with `plan.txt` and `plan.err` written by the plan step:
 

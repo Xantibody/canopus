@@ -44,6 +44,9 @@ func run(args []string, budget int) error {
 	if len(args) < 1 || len(args) > 2 {
 		return errUsage
 	}
+	if budget < comment.MinBudget {
+		return fmt.Errorf("-budget %d is below %d, the least a comment can take", budget, comment.MinBudget)
+	}
 	stdout, err := os.ReadFile(filepath.Clean(args[0]))
 	if err != nil {
 		return err
