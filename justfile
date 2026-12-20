@@ -18,12 +18,16 @@ fmt-check:
     treefmt --ci
 
 # Static analysis, warnings are errors
-lint: lint-nix lint-spelling lint-go
+lint: lint-nix lint-actions lint-spelling lint-go
 
 # Nix anti-patterns statix cannot rewrite, and deadnix skips without a HACK
 lint-nix: (lint-comments "#" "*.nix")
     statix check .
     git ls-files -z '*.nix' | xargs -0 awk 'FNR == 1 { prev = "" } /#[[:space:]]*deadnix:[[:space:]]*skip/ && prev !~ /HACK\(https?:\/\// { printf "%s:%d: deadnix: skip needs a HACK(<issue URL>) comment on the line above. Prefer deleting the binding.\n", FILENAME, FNR; bad = 1 } { prev = $0 } END { exit bad }'
+
+# Workflow security: template injection and actions that follow a moving ref
+lint-actions:
+    zizmor --offline .
 
 # Misspelled names, comments and docs
 lint-spelling:
