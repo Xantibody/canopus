@@ -32,6 +32,9 @@ flowchart LR
 - `testdata/` — sample plan outputs and the comment expected for each; `internal/comment`'s tests
   render every sample and compare.
 
+How to run canopus and see a change working is in the run skill,
+[`.claude/skills/canopus-run`](../.claude/skills/canopus-run/SKILL.md).
+
 ## Rules
 
 | Rule                                                | Enforced by                                       | Instead, do                                                          | Decided in |
