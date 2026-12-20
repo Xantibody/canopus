@@ -19,6 +19,41 @@ The comment shows a table of each project's result, a warning when a resource wi
 Below them come plan's error lines and the full plan, folded away.
 canopus itself never talks to GitHub, so it runs the same on a laptop: give it the output of `carina plan` and read the Markdown.
 
+For a plan that changes a bucket's storage class, the change reads:
+
+```diff
+@@ app/storage r2.Bucket.jobs storage_class @@
+! ± value change
+- Standard
++ InfrequentAccess
+```
+
+## Usage
+
+```sh
+canopus [-budget bytes] <plan stdout> [<plan stderr>]
+```
+
+- `<plan stdout>` holds what `carina plan` printed for each project, each after a line `== <path>`.
+- `<plan stderr>` is optional; its lines starting with `Error` are shown in the comment.
+- `-budget` is the most bytes the comment may take, 60000 by default to leave room under GitHub's limit for a heading. Past it, the full plan is left to the log first, then the diff is cut at a line.
+
+In a workflow, with `plan.txt` and `plan.err` written by the plan step:
+
+```sh
+canopus plan.txt plan.err > comment.md
+gh pr comment "$PR" --edit-last --create-if-none --body-file comment.md
+```
+
+## Install
+
+```sh
+nix run github:Xantibody/canopus -- plan.txt plan.err
+go install github.com/Xantibody/canopus/cmd/canopus@latest
+```
+
+A flake can also take `packages.<system>.default` from this repository's flake.
+
 ## Prior art
 
 - [dyff](https://github.com/homeport/dyff): its `--output github` style, one `@@ path @@` block per change with the old value on a `-` line and the new one on a `+` line, is the shape of canopus's diff.

@@ -10,8 +10,7 @@ the comment is the workflow's job.
 ## Codemap
 
 The entry is the only part that touches the outside; the packages under `internal/` only process
-text. An arrow means "imports or reads". The layout was agreed before the code: `cmd/canopus/` and
-`testdata/` come with the first implementation.
+text. An arrow means "imports or reads".
 
 ```mermaid
 flowchart LR
@@ -30,7 +29,8 @@ flowchart LR
 - `internal/plan/` — reads Carina's plan output into projects, resources and their attributes.
 - `internal/comment/` — renders what `internal/plan` read as the comment's Markdown, within
   GitHub's length limit.
-- `testdata/` — sample plan outputs and the comment expected for each.
+- `testdata/` — sample plan outputs and the comment expected for each; `internal/comment`'s tests
+  render every sample and compare.
 
 ## Rules
 
